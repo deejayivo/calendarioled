@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calendario LED</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <aside class="panel form-panel" aria-label="Formulario de bolo">
+          <div class="brand-block">
+            <p class="kicker">Bankinter LED</p>
+            <h1>Calendario de montaje, uso y desmontaje</h1>
+          </div>
+
+          <form id="eventForm" class="event-form">
+            <input type="hidden" id="eventId" />
+
+            <label>
+              <span>Nombre del bolo</span>
+              <input id="eventName" type="text" placeholder="Ej. Festival Centro" required />
+            </label>
+
+            <label>
+              <span>Localizacion</span>
+              <input id="eventLocation" type="text" placeholder="Ej. Madrid, IFEMA" required />
+            </label>
+
+            <label>
+              <span>Equipo / pantalla</span>
+              <select id="equipment" required>
+                <option value="Equipo 1">Equipo 1</option>
+                <option value="Equipo 2">Equipo 2</option>
+              </select>
+            </label>
+
+            <div class="date-grid">
+              <label>
+                <span>Dia de carga de camion</span>
+                <input id="truckLoadDay" type="number" min="1" max="30" placeholder="Ej. 3" required />
+              </label>
+
+              <label>
+                <span>Dia de descarga de camion</span>
+                <input id="truckUnloadDay" type="number" min="1" max="30" placeholder="Ej. 28" required />
+              </label>
+            </div>
+
+            <div class="date-grid">
+              <label>
+                <span>Fecha de montaje</span>
+                <input id="setupDate" type="date" min="2026-09-01" max="2026-09-30" required />
+              </label>
+
+              <label>
+                <span>Fecha de desmontaje</span>
+                <input id="teardownDate" type="date" min="2026-09-01" max="2026-09-30" required />
+              </label>
+            </div>
+
+            <label>
+              <span>Fechas de uso</span>
+              <input id="useDates" type="text" placeholder="Selecciona dias en el calendario" readonly required />
+            </label>
+
+            <div class="mini-calendar" aria-label="Selector de fechas de uso">
+              <div class="month-control">
+                <strong id="pickerMonth"></strong>
+              </div>
+              <div class="weekday-row">
+                <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+              </div>
+              <div id="pickerDays" class="picker-days"></div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-button" id="saveButton">Añadir bolo</button>
+              <button type="button" class="secondary-button" id="resetButton">Limpiar</button>
+            </div>
+          </form>
+        </aside>
+
+        <section class="content-area">
+          <div class="topbar">
+            <div>
+              <p class="kicker">Vista de proveedor</p>
+              <h2>Calendario interactivo</h2>
+            </div>
+            <div class="export-actions">
+              <button type="button" class="secondary-button" id="exportJsonButton">Guardar datos</button>
+              <button type="button" class="primary-button" id="exportHtmlButton">Generar calendario</button>
+            </div>
+          </div>
+
+          <section class="panel calendar-panel">
+            <div class="calendar-toolbar">
+              <strong id="calendarMonth"></strong>
+            </div>
+            <div class="legend">
+              <span><i class="truck-load"></i>Carga camion</span>
+              <span><i class="setup"></i>Montaje</span>
+              <span><i class="use"></i>Uso</span>
+              <span><i class="teardown"></i>Desmontaje</span>
+              <span><i class="truck-unload"></i>Descarga camion</span>
+            </div>
+            <div class="team-legend">
+              <span class="team-key"><i class="one"></i>Equipo 1</span>
+              <span class="team-key"><i class="two"></i>Equipo 2</span>
+            </div>
+            <div class="weekday-row main-weekdays">
+              <span>Lunes</span><span>Martes</span><span>Miercoles</span><span>Jueves</span><span>Viernes</span><span>Sabado</span><span>Domingo</span>
+            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+          </section>
+
+          <section class="event-list-section">
+            <div class="section-heading">
+              <h2>Bolos añadidos</h2>
+              <span id="eventCount">0 bolos</span>
+            </div>
+            <div id="emptyState" class="empty-state">
+              Añade el primer bolo para ver aqui el resumen y poder generar el calendario.
+            </div>
+            <div id="eventList" class="event-list"></div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
