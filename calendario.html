@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calendario pantalla LED</title>
+  <style>
+    :root{--bg:#f7f5f0;--panel:#fff;--ink:#1e2325;--muted:#62676a;--line:#e2dfd6;--bankinter:#ff7300;--bankinter-dark:#c45400;--truck-load:#39424a;--setup:#087c7a;--use:#ffb000;--teardown:#bd3d22;--truck-unload:#6d5bd0;--team-one:#ff7300;--team-two:#3357d8;--accent:#1e2325}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,var(--bankinter) 0 12px,transparent 12px),linear-gradient(180deg,#fff4e8 0,var(--bg) 310px);color:var(--ink);font-family:Arial,Helvetica,sans-serif}.wrap{width:min(1200px,100%);margin:0 auto;padding:22px}
+    header{display:flex;justify-content:space-between;gap:16px;align-items:end;margin-bottom:18px}h1,h2,p{margin:0}h1{font-size:30px;line-height:1.1}.muted{color:var(--muted);font-weight:700}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+    .panel{border-top:6px solid var(--bankinter)}.toolbar{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}.toolbar strong{text-transform:capitalize;font-size:18px}button{font:inherit;cursor:pointer}
+    .legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;color:var(--muted);font-size:13px;font-weight:700}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px}.truck-load{background:var(--truck-load)}.setup{background:var(--setup)}.use{background:var(--use)}.teardown{background:var(--teardown)}.truck-unload{background:var(--truck-unload)}
+    .weekdays,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.weekdays{margin-bottom:8px;color:var(--muted);font-size:12px;font-weight:800;text-align:center}.day{min-height:132px;border:1px solid var(--line);border-radius:8px;background:#fbfcfa;padding:8px;overflow:hidden}.outside{background:#f0f1ee;color:#9aa19e}.num{display:block;margin-bottom:7px;font-size:13px;font-weight:800}
+    .team-legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.team-key{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:6px 10px;color:var(--muted);font-size:12px;font-weight:900}.team-key i{width:18px;height:5px;border-radius:999px}.team-key .one{background:var(--team-one)}.team-key .two{background:var(--team-two)}
+    .chip{display:block;width:100%;border:0;border-left:5px solid transparent;border-radius:5px;margin-top:5px;padding:6px 7px 6px 10px;color:#fff;font-weight:800;font-size:12px;text-align:left;line-height:1.15}.chip.team-one{border-left-color:var(--team-one)}.chip.team-two{border-left-color:var(--team-two)}.chip .chip-team{display:block;margin-bottom:3px;font-size:10px;font-weight:900;text-transform:uppercase;opacity:.95}.chip.use{color:#1d1b15}.details{margin-top:18px;display:grid;gap:10px}.event{border:1px solid var(--line);border-left:5px solid var(--bankinter);border-radius:8px;background:#fff;padding:14px}.event h2{font-size:18px;margin-bottom:6px}.event p{color:var(--muted);font-weight:700;font-size:13px;line-height:1.45}.pill{display:inline-flex;border-radius:999px;padding:3px 8px;background:#fff0df;color:var(--bankinter-dark);font-weight:900}.pill.team-two{background:#eef1ff;color:var(--team-two)}
+    dialog{border:0;border-radius:8px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(520px,calc(100% - 28px))}dialog::backdrop{background:rgba(20,25,25,.45)}.modal{padding:20px}.modal h2{margin-bottom:10px}.modal p{margin-top:7px;line-height:1.4}.close{margin-top:16px;border:0;border-radius:6px;background:var(--accent);color:#fff;padding:10px 14px;font-weight:800}
+    @media(max-width:700px){.wrap{padding:12px}header{display:block}.weekdays span{font-size:0;overflow:hidden;white-space:nowrap}.weekdays span::before{font-size:12px}.weekdays span:nth-child(1)::before{content:"L"}.weekdays span:nth-child(2)::before{content:"M"}.weekdays span:nth-child(3)::before{content:"X"}.weekdays span:nth-child(4)::before{content:"J"}.weekdays span:nth-child(5)::before{content:"V"}.weekdays span:nth-child(6)::before{content:"S"}.weekdays span:nth-child(7)::before{content:"D"}.grid{gap:5px}.day{min-height:104px;padding:6px}.chip{font-size:11px;padding:5px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <p class="muted">Bankinter LED</p>
+        <h1>Calendario de montaje, uso y desmontaje</h1>
+      </div>
+      <p class="muted">7 bolos</p>
+    </header>
+    <section class="panel">
+      <div class="toolbar">
+        <strong id="month"></strong>
+      </div>
+      <div class="legend"><span><i class="truck-load"></i>Carga camion</span><span><i class="setup"></i>Montaje</span><span><i class="use"></i>Uso</span><span><i class="teardown"></i>Desmontaje</span><span><i class="truck-unload"></i>Descarga camion</span></div>
+      <div class="team-legend"><span class="team-key"><i class="one"></i>Equipo 1</span><span class="team-key"><i class="two"></i>Equipo 2</span></div>
+      <div class="weekdays"><span>Lunes</span><span>Martes</span><span>Miercoles</span><span>Jueves</span><span>Viernes</span><span>Sabado</span><span>Domingo</span></div>
+      <div id="grid" class="grid"></div>
+    </section>
+    <section id="details" class="details"></section>
+  </main>
+  <dialog id="dialog"><div class="modal"><h2 id="dialogTitle"></h2><div id="dialogBody"></div><button class="close" id="close">Cerrar</button></div></dialog>
+  <script>
+    const events=[{"id":"dd04a7a3-2db0-453f-a460-09733068a965","name":"Madrid","location":"Bankinter S.A Pº Castellana, 29","equipment":"Equipo 1","truckLoadDate":"2026-09-04","truckUnloadDate":"2026-09-09","setupDate":"2026-09-06","teardownDate":"2026-09-09","useDates":["2026-09-07","2026-09-08","2026-09-09"]},{"id":"a669cdd7-4a4a-43fd-a735-9f7b11d353a7","name":"Granada","location":"Hotel Palacio De Santa Paula, Autograph Collection","equipment":"Equipo 2","truckLoadDate":"2026-09-08","truckUnloadDate":"2026-09-11","setupDate":"2026-09-09","teardownDate":"2026-09-10","useDates":["2026-09-10"]},{"id":"0d88ddb7-4de8-499c-b569-e9de17f740fb","name":"Valladolid","location":"AC Hotel Palacio de Santa Ana","equipment":"Equipo 2","truckLoadDate":"2026-09-18","truckUnloadDate":"2026-09-25","setupDate":"2026-09-21","teardownDate":"2026-09-22","useDates":["2026-09-22"]},{"id":"1f1ae226-8e27-4915-b9e0-cd97fe278cc6","name":"Toledo","location":"Hotel Eurostar Palacio Buena Vista","equipment":"Equipo 1","truckLoadDate":"2026-09-21","truckUnloadDate":"2026-09-30","setupDate":"2026-09-22","teardownDate":"2026-09-23","useDates":["2026-09-23"]},{"id":"632abd44-949a-411a-a9c6-1efa28a716cc","name":"Zaragoza","location":"Restaurante El Cachirulo","equipment":"Equipo 2","truckLoadDate":"2026-09-18","truckUnloadDate":"2026-09-25","setupDate":"2026-09-23","teardownDate":"2026-09-24","useDates":["2026-09-24"]},{"id":"afed64b6-9599-44f6-9880-f3de9ea900e9","name":"Valencia","location":"La Vallesa de Mandor","equipment":"Equipo 1","truckLoadDate":"2026-09-21","truckUnloadDate":"2026-09-30","setupDate":"2026-09-24","teardownDate":"2026-09-25","useDates":["2026-09-25"]},{"id":"14d41364-8ee0-4333-8ca6-79de6079e676","name":"Tres Cantos","location":"Bankinter Universidad Corporativa","equipment":"Equipo 1","truckLoadDate":"2026-09-21","truckUnloadDate":"2026-09-30","setupDate":"2026-09-29","teardownDate":"2026-09-30","useDates":["2026-09-30"]}];
+    const monthNames=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    let current=new Date(2026,8,1);
+    const grid=document.querySelector("#grid"),month=document.querySelector("#month"),details=document.querySelector("#details"),dialog=document.querySelector("#dialog");
+    document.querySelector("#close").onclick=()=>dialog.close();
+    render();renderDetails();
+    function render(){month.textContent=monthNames[current.getMonth()]+" "+current.getFullYear();grid.innerHTML="";const map=buildEventMap(events);getCalendarCells(current).forEach(date=>{const key=toDateKey(date);const cell=document.createElement("article");cell.className="day"+(date.getMonth()!==current.getMonth()?" outside":"");cell.innerHTML='<span class="num">'+date.getDate()+"</span>";(map.get(key)||[]).forEach(entry=>{const chip=document.createElement("button");chip.className="chip "+entry.type+" "+getTeamClass(entry.event.equipment);chip.innerHTML='<span class="chip-team">'+escapeHtml(entry.event.equipment||"Equipo 1")+'</span>'+escapeHtml(entry.label)+": "+escapeHtml(entry.event.name);chip.onclick=()=>openDetails(entry.event,entry.label,key);cell.append(chip)});grid.append(cell)})}
+    function renderDetails(){details.innerHTML=events.map(event=>'<article class="event"><h2>'+escapeHtml(event.name)+'</h2><p><span class="pill '+getTeamClass(event.equipment)+'">'+escapeHtml(event.equipment||"Equipo 1")+'</span><br>'+escapeHtml(event.location)+'<br>Carga camion: '+formatDate(event.truckLoadDate||event.setupDate)+'<br>Montaje: '+formatDate(event.setupDate)+'<br>Uso: '+event.useDates.map(formatDate).join(", ")+'<br>Desmontaje: '+formatDate(event.teardownDate)+'<br>Descarga camion: '+formatDate(event.truckUnloadDate||event.teardownDate)+'</p></article>').join("")}
+    function openDetails(event,label,key){document.querySelector("#dialogTitle").textContent=event.name;document.querySelector("#dialogBody").innerHTML='<p><strong>Equipo:</strong> '+escapeHtml(event.equipment||"Equipo 1")+'</p><p><strong>Localizacion:</strong> '+escapeHtml(event.location)+'</p><p><strong>'+label+':</strong> '+formatDate(key)+'</p><p><strong>Carga camion:</strong> '+formatDate(event.truckLoadDate||event.setupDate)+'</p><p><strong>Montaje:</strong> '+formatDate(event.setupDate)+'</p><p><strong>Uso:</strong> '+event.useDates.map(formatDate).join(", ")+'</p><p><strong>Desmontaje:</strong> '+formatDate(event.teardownDate)+'</p><p><strong>Descarga camion:</strong> '+formatDate(event.truckUnloadDate||event.teardownDate)+'</p>';dialog.showModal()}
+    function buildEventMap(items){const map=new Map();items.forEach(event=>{add(map,event.truckLoadDate||event.setupDate,{type:"truck-load",label:"Carga camion",event});add(map,event.setupDate,{type:"setup",label:"Montaje",event});event.useDates.forEach(date=>add(map,date,{type:"use",label:"Uso",event}));add(map,event.teardownDate,{type:"teardown",label:"Desmontaje",event});add(map,event.truckUnloadDate||event.teardownDate,{type:"truck-unload",label:"Descarga camion",event})});return map}
+    function add(map,key,entry){if(!map.has(key))map.set(key,[]);map.get(key).push(entry)}
+    function getCalendarCells(date){const first=startOfMonth(date);const offset=(first.getDay()+6)%7;const start=addDays(first,-offset);return Array.from({length:42},(_,i)=>addDays(start,i))}
+    function parseLocalDate(value){const parts=value.split("-").map(Number);return new Date(parts[0],parts[1]-1,parts[2])}
+    function toDateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")}
+    function startOfMonth(date){return new Date(date.getFullYear(),date.getMonth(),1)}
+    function addDays(date,days){const next=new Date(date);next.setDate(next.getDate()+days);return next}
+    function formatDate(key){return parseLocalDate(key).toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric"})}
+    function escapeHtml(value){return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+    function getTeamClass(equipment){return equipment==="Equipo 2"?"team-two":"team-one"}
+  </script>
+</body>
+</html>
